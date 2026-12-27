@@ -43,6 +43,24 @@ oversleep when the earphones come off.
   <img src="docs/screenshot_settings.jpg" width="270" alt="Settings — audio routing, fade-in, snooze limits, dismiss challenge"/>
 </p>
 
+## Compatibility & known limitations
+
+- **Android 8.1 ~ 15**, pure Java universal APK (all CPU architectures), no Google Play services
+  required — works fine on de-Googled / custom ROMs
+- **No root / no Shizuku needed**
+- **This app is for Bluetooth headphone users.** If you sleep with wired (3.5 mm / USB-C)
+  earphones, the stock alarm already rings through them — you probably don't need this
+  (though the fade-in and speaker-fallback still work if you want them)
+- **TWS earbuds that fall out but stay connected**: "headphones only" mode cannot detect they
+  left your ears (Android does not expose wearing state to third-party apps) — the default
+  "both" mode exists precisely as the safety net
+- **Two alarms firing at the same minute**: the second one takes over the ring (no queue)
+- **Editing a disabled alarm and saving it re-enables the alarm**
+- **Do Not Disturb**: the alarm stream (speaker path) is exempt, but the media stream
+  (headphone path) may be silenced under strict DND rules on some ROMs
+- **Aggressive OEM battery managers** (vivo / OPPO / Xiaomi / Honor...) can freeze the app and
+  postpone alarms — grant autostart + battery whitelist (the app guides you)
+
 ## Install
 
 Grab the APK from [**Releases**](../../releases) and install it (Android 8.1+).

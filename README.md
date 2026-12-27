@@ -37,7 +37,9 @@ oversleep when the earphones come off.
 
 ## Screenshots
 
-*(coming soon)*
+<p align="center">
+  <img src="docs/screenshot_main.png" width="360" alt="EarAlarm main screen — alarm list, OEM keep-alive hint, quick actions"/>
+</p>
 
 ## Install
 

@@ -26,7 +26,11 @@
 
 ## 截图
 
-![主界面：闹钟列表 + vivo 保活提示](docs/screenshot_main.png)
+<p align="center">
+  <img src="docs/screenshot_main.jpg" width="270" alt="闹钟列表：一次性闹钟、铃声、启停开关"/>
+  &nbsp;&nbsp;
+  <img src="docs/screenshot_settings.jpg" width="270" alt="设置：选路三挡、渐强秒数、贪睡上限、关闭挑战"/>
+</p>
 
 ## 安装
 

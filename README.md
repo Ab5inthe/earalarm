@@ -21,6 +21,11 @@
 > This is free software, **no warranty** (see LICENSE). For the first few nights, keep a backup
 > alarm in your stock clock app until you're confident. Nobody should oversleep twice for a star. ⭐
 
+> [!CAUTION]
+> **This is a one-person hobby project that has NOT been battle-tested across devices.**
+> Hidden bugs are likely — ROM edge cases, OEM quirks, scenarios my own phone never hits.
+> Use with caution and always keep a backup alarm somewhere.
+
 ## Why this exists
 
 Android hard-wires the alarm stream to the **built-in speaker**: Bluetooth headphones only carry the

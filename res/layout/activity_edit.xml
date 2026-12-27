@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:padding="16dp">
+
+    <TimePicker android:id="@+id/time_picker"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:timePickerMode="spinner"/>
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:paddingTop="12dp">
+        <ToggleButton android:id="@+id/d1" android:layout_width="0dp"
+            android:layout_height="wrap_content" android:layout_weight="1" android:textOn="一" android:textOff="一"/>
+        <ToggleButton android:id="@+id/d2" android:layout_width="0dp"
+            android:layout_height="wrap_content" android:layout_weight="1" android:textOn="二" android:textOff="二"/>
+        <ToggleButton android:id="@+id/d3" android:layout_width="0dp"
+            android:layout_height="wrap_content" android:layout_weight="1" android:textOn="三" android:textOff="三"/>
+        <ToggleButton android:id="@+id/d4" android:layout_width="0dp"
+            android:layout_height="wrap_content" android:layout_weight="1" android:textOn="四" android:textOff="四"/>
+        <ToggleButton android:id="@+id/d5" android:layout_width="0dp"
+            android:layout_height="wrap_content" android:layout_weight="1" android:textOn="五" android:textOff="五"/>
+        <ToggleButton android:id="@+id/d6" android:layout_width="0dp"
+            android:layout_height="wrap_content" android:layout_weight="1" android:textOn="六" android:textOff="六"/>
+        <ToggleButton android:id="@+id/d7" android:layout_width="0dp"
+            android:layout_height="wrap_content" android:layout_weight="1" android:textOn="日" android:textOff="日"/>
+    </LinearLayout>
+
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="全不选 = 只响一次" android:textSize="12sp" android:textColor="#888"
+        android:paddingTop="4dp"/>
+
+    <TextView android:id="@+id/ringtone_name"
+        android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:textSize="15sp" android:textColor="#222" android:paddingTop="16dp"/>
+
+    <Button android:id="@+id/btn_pick_ringtone"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="@string/pick_ringtone"/>
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:paddingTop="12dp">
+        <Button android:id="@+id/btn_delete"
+            android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:text="@string/delete"/>
+        <Button android:id="@+id/btn_save"
+            android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="2"
+            android:text="@string/save"/>
+    </LinearLayout>
+</LinearLayout>

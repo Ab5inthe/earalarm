@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">耳边闹钟</string>
+    <string name="add_alarm">新建闹钟</string>
+    <string name="no_alarm">还没有闹钟\n点下面 + 新建一个</string>
+    <string name="route_title">声音从哪里响</string>
+    <string name="route_both">双响（耳机+扬声器，推荐）</string>
+    <string name="route_bt_only">只在耳机响</string>
+    <string name="route_spk_only">只在扬声器响</string>
+    <string name="fade_title">渐强秒数</string>
+    <string name="snooze_title">贪睡设置</string>
+    <string name="challenge_title">关闭挑战</string>
+    <string name="keepalive_title">保活状态</string>
+    <string name="battery_ok">电池白名单：已授权 ✓</string>
+    <string name="battery_bad">电池白名单：未授权，闹钟可能被系统杀掉！点此去授权</string>
+    <string name="save">保存</string>
+    <string name="cancel">取消</string>
+    <string name="delete">删除</string>
+    <string name="snooze">贪睡</string>
+    <string name="dismiss">关闭</string>
+    <string name="challenge_hint">连点中按钮 5 次即可关闭</string>
+    <string name="dots_hint">点灭全部圆点即可关闭</string>
+    <string name="hold_hint">按住按钮 5 秒即可关闭</string>
+    <string name="pick_ringtone">选择铃声</string>
+    <string name="builtin_gentle">轻柔琶音</string>
+    <string name="builtin_alarm">硬核警报</string>
+    <string name="builtin_beep">急促哔哔</string>
+    <string name="builtin_chime">风铃</string>
+    <string name="local_music">本地音乐…</string>
+    <string name="perm_title">必须给的权限</string>
+    <string name="vivo_hint">vivo 手机额外要开自启动：设置 → 应用与权限 → 应用管理 → 耳边闹钟 → 权限 → 打开「自启动」</string>
+    <string name="notif_chan">响铃通知</string>
+</resources>

@@ -11,6 +11,16 @@
 
 ---
 
+> [!IMPORTANT]
+> **⚠️ TEST BEFORE YOU TRUST IT — seriously.**
+> Before relying on this alarm for a real morning, do one full rehearsal: set an alarm
+> 2 minutes ahead, put your headphones on, and verify the whole chain —
+> **rings in the earphones → take them off → speaker takes over → dismiss challenge works → snooze works.**
+> Also grant **autostart + battery whitelist** on your device (the app guides you), or your OEM
+> **will** freeze it and postpone the alarm.
+> This is free software, **no warranty** (see LICENSE). For the first few nights, keep a backup
+> alarm in your stock clock app until you're confident. Nobody should oversleep twice for a star. ⭐
+
 ## Why this exists
 
 Android hard-wires the alarm stream to the **built-in speaker**: Bluetooth headphones only carry the

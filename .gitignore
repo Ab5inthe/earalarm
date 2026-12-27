@@ -1,0 +1,11 @@
+# build outputs
+build/
+*.apk
+*.apk.idsig
+
+# signing keys — never commit these (back yours up somewhere safe!)
+keystore/
+
+# local assets
+icon_source.png
+_downloads/

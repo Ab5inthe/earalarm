@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@color/ring_bg"
+    android:keepScreenOn="true">
+
+    <LinearLayout
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:gravity="center_horizontal"
+        android:paddingTop="60dp">
+
+        <TextView android:id="@+id/ring_time"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:textSize="64sp" android:textStyle="bold" android:textColor="@color/ring_text"/>
+
+        <TextView android:id="@+id/ring_date"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:textSize="18sp" android:textColor="#9a9890"/>
+    </LinearLayout>
+
+    <FrameLayout android:id="@+id/challenge_area"
+        android:layout_width="match_parent" android:layout_height="match_parent"/>
+
+    <LinearLayout
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:gravity="center_horizontal"
+        android:layout_gravity="bottom" android:padding="24dp">
+
+        <TextView android:id="@+id/challenge_hint"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:textSize="15sp" android:textColor="#8a8880" android:paddingBottom="12dp"/>
+
+        <Button android:id="@+id/btn_snooze"
+            android:layout_width="match_parent" android:layout_height="60dp"
+            android:textSize="22sp" android:text="@string/snooze"/>
+    </LinearLayout>
+</FrameLayout>

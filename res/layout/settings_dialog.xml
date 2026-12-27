@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content">
+    <LinearLayout
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:padding="16dp">
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="@string/route_title" android:textStyle="bold" android:textSize="16sp"/>
+        <RadioGroup android:id="@+id/route_group"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical">
+            <RadioButton android:id="@+id/route_both" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:text="@string/route_both"/>
+            <RadioButton android:id="@+id/route_bt_only" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:text="@string/route_bt_only"/>
+            <RadioButton android:id="@+id/route_spk_only" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:text="@string/route_spk_only"/>
+        </RadioGroup>
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="@string/fade_title" android:textStyle="bold" android:textSize="16sp"
+            android:paddingTop="12dp"/>
+        <EditText android:id="@+id/fade_seconds"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:inputType="number" android:hint="15"/>
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="@string/snooze_title" android:textStyle="bold" android:textSize="16sp"
+            android:paddingTop="12dp"/>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="horizontal">
+            <EditText android:id="@+id/snooze_max"
+                android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                android:inputType="number" android:hint="次数上限 3"/>
+            <EditText android:id="@+id/snooze_gap"
+                android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                android:inputType="number" android:hint="间隔分钟 5"/>
+        </LinearLayout>
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="@string/challenge_title" android:textStyle="bold" android:textSize="16sp"
+            android:paddingTop="12dp"/>
+        <RadioGroup android:id="@+id/challenge_group"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical">
+            <RadioButton android:id="@+id/ch_whack" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:text="打地鼠（按钮跳，连点中）"/>
+            <RadioButton android:id="@+id/ch_dots" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:text="点亮圆点（点灭随机圆点）"/>
+            <RadioButton android:id="@+id/ch_hold" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:text="长按 5 秒"/>
+        </RadioGroup>
+        <EditText android:id="@+id/challenge_strength"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:inputType="number" android:hint="强度：次数(地鼠/圆点)或秒数(长按) 默认5"/>
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="@string/vivo_hint" android:textSize="12sp" android:textColor="#888"
+            android:paddingTop="16dp"/>
+    </LinearLayout>
+</ScrollView>

@@ -47,7 +47,7 @@ cp build/base.apk build/withdex.apk
 "$BT/zipalign.exe" -f 4 build/withdex.apk build/aligned.apk
 
 echo "[6/6] 签名"
-export JAVA_HOME="C:\\Users\\YourName\\android-toolchain\\jdk-17"
+export JAVA_HOME="$(cygpath -w "$TOOL/jdk-17")"
 export PATH="$TOOL/jdk-17/bin:$PATH"
 if [ ! -f keystore/debug.keystore ]; then
   mkdir -p keystore

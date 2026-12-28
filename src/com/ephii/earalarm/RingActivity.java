@@ -97,9 +97,18 @@ public class RingActivity extends Activity {
             JSONObject a = AlarmStore.get(this, alarmId);
             if (a != null) used = a.optInt("snoozeCount", 0);
         }
-        if (max > 0 && used >= max) {
+        if (alarmId <= 0) {
+            snooze.setText("测试模式（完成上方挑战关闭）");
+            snooze.setEnabled(false);
+            snooze.setAlpha(0.55f);
+        } else if (max > 0 && used >= max) {
+            snooze.setText(getString(R.string.snooze));
             snooze.setEnabled(false);
             snooze.setAlpha(0.4f);
+        } else {
+            snooze.setText(getString(R.string.snooze));
+            snooze.setEnabled(true);
+            snooze.setAlpha(1.0f);
         }
         snooze.setOnClickListener(v -> {
             if (alarmId <= 0) return;
@@ -135,9 +144,11 @@ public class RingActivity extends Activity {
         hint.setText(getString(R.string.challenge_hint) + "（" + times + " 次）");
         final Button btn = new Button(this);
         btn.setText("点我 0/" + times);
-        btn.setTextSize(20);
+        btn.setTextSize(18);
         btn.setTextColor(Color.WHITE);
-        btn.getBackground().mutate().setColorFilter(0xff1e6f5c, android.graphics.PorterDuff.Mode.SRC_ATOP);
+        btn.setAllCaps(false);
+        btn.setPadding(48, 28, 48, 28);
+        btn.setBackgroundResource(R.drawable.bg_ring_challenge_btn);
         final int[] hit = {0};
         btn.setOnClickListener(v -> {
             hit[0]++;
@@ -172,9 +183,11 @@ public class RingActivity extends Activity {
     private void buildHold(final FrameLayout area, final int seconds) {
         hint.setText("按住按钮 " + seconds + " 秒即可关闭");
         final Button btn = new Button(this);
-        btn.setTextSize(20);
+        btn.setTextSize(18);
         btn.setTextColor(Color.WHITE);
-        btn.getBackground().mutate().setColorFilter(0xff1e6f5c, android.graphics.PorterDuff.Mode.SRC_ATOP);
+        btn.setAllCaps(false);
+        btn.setPadding(48, 28, 48, 28);
+        btn.setBackgroundResource(R.drawable.bg_ring_challenge_btn);
         final long[] downAt = {0};
         btn.setOnTouchListener((v, ev) -> {
             if (ev.getAction() == MotionEvent.ACTION_DOWN) {

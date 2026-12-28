@@ -20,7 +20,7 @@ public class AlarmStore {
     }
 
     private static void saveList(Context c, JSONArray arr) {
-        sp(c).edit().putString(KEY, arr.toString()).apply();
+        sp(c).edit().putString(KEY, arr.toString()).commit();
     }
 
     public static JSONObject get(Context c, long id) {

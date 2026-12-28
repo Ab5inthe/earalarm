@@ -17,10 +17,12 @@ import android.media.AudioFocusRequest;
 import android.media.AudioManager;
 import android.media.MediaPlayer;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
 import android.os.PowerManager;
+import android.os.VibrationAttributes;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
 import org.json.JSONObject;
@@ -54,6 +56,7 @@ public class RingService extends Service {
     private Vibrator vibrator;
     private long alarmId = -1;
     private long ringStartAt = 0;
+    private int prevMediaVol = -1;
     private boolean resting = false;
     private HeadsetChangeReceiver headsetRx;
     private final Runnable fadeTick = new Runnable() {
@@ -96,34 +99,50 @@ public class RingService extends Service {
             stopPlayers();
         }
         android.util.Log.i(TAG, "响铃开始: id=" + alarmId);
-        audioManager = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
-        vibrator = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
+        if (audioManager == null) audioManager = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
+        if (vibrator == null) vibrator = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
 
-        PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
-        wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "earalarm:ring");
+        if (wakeLock == null) {
+            PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
+            wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "earalarm:ring");
+            wakeLock.setReferenceCounted(false);
+        }
         wakeLock.acquire(15 * 60_000L);
 
         try {
-            focusRequest = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
-                    .setAudioAttributes(new AudioAttributes.Builder()
-                            .setUsage(AudioAttributes.USAGE_ALARM)
-                            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
-                    .build();
+            if (focusRequest == null) {
+                focusRequest = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
+                        .setAudioAttributes(new AudioAttributes.Builder()
+                                .setUsage(AudioAttributes.USAGE_ALARM)
+                                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
+                        .build();
+            }
             audioManager.requestAudioFocus(focusRequest);
         } catch (Exception ignored) {}
 
-        // 媒体音量强制拉满（媒体滑条是独立通道，睡前刷视频可能调很低）
+        // 媒体音量抬升到安全唤醒档（约 72% 上限，保护入耳式耳机听力，且结束后恢复原音量）
         try {
+            if (prevMediaVol < 0) {
+                prevMediaVol = audioManager.getStreamVolume(AudioManager.STREAM_MUSIC);
+            }
             int max = audioManager.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
-            audioManager.setStreamVolume(AudioManager.STREAM_MUSIC, max, 0);
+            float pct = Math.max(20, Math.min(100, AppSettings.mediaVolPercent(this))) / 100f;
+            int targetVol = Math.max(prevMediaVol, Math.max(1, Math.round(max * pct)));
+            audioManager.setStreamVolume(AudioManager.STREAM_MUSIC, targetVol, 0);
         } catch (Exception ignored) {}
 
-        // 耳机/有线拔出监听：响铃中掉耳机立即补扬声器
-        headsetRx = new HeadsetChangeReceiver();
-        IntentFilter f = new IntentFilter();
-        f.addAction(BluetoothDevice_ACL_DISCONNECTED());
-        f.addAction(AudioManager.ACTION_HEADSET_PLUG);
-        registerReceiver(headsetRx, f);
+        // 耳机/有线拔出监听：只注册一次，避免并发触发导致 IntentReceiverLeaked；适配 Android 14 导出标志
+        if (headsetRx == null) {
+            headsetRx = new HeadsetChangeReceiver();
+            IntentFilter f = new IntentFilter();
+            f.addAction(BluetoothDevice_ACL_DISCONNECTED());
+            f.addAction(AudioManager.ACTION_HEADSET_PLUG);
+            if (Build.VERSION.SDK_INT >= 33) {
+                registerReceiver(headsetRx, f, Context.RECEIVER_EXPORTED);
+            } else {
+                registerReceiver(headsetRx, f);
+            }
+        }
 
         startRingPhase();
     }
@@ -134,11 +153,18 @@ public class RingService extends Service {
 
     private void startRingPhase() {
         resting = false;
-        // 震动随每轮铃声走（休息期静默），是独立于声音选路的兜底
+        // 震动随每轮铃声走（休息期静默），附带 USAGE_ALARM 属性避免被勿扰模式拦截
         try {
             if (vibrator != null && vibrator.hasVibrator()) {
-                vibrator.vibrate(VibrationEffect.createWaveform(
-                        new long[]{0, 500, 500}, 0));
+                VibrationEffect eff = VibrationEffect.createWaveform(new long[]{0, 500, 500}, 0);
+                if (Build.VERSION.SDK_INT >= 33) {
+                    vibrator.vibrate(eff, VibrationAttributes.createForUsage(VibrationAttributes.USAGE_ALARM));
+                } else {
+                    vibrator.vibrate(eff, new AudioAttributes.Builder()
+                            .setUsage(AudioAttributes.USAGE_ALARM)
+                            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                            .build());
+                }
             }
         } catch (Exception ignored) {}
         JSONObject a = alarmId > 0 ? AlarmStore.get(this, alarmId) : null;
@@ -225,6 +251,9 @@ public class RingService extends Service {
     }
 
     private void doSnooze(Intent intent) {
+        if (alarmId <= 0 && intent != null) {
+            alarmId = intent.getLongExtra(EXTRA_ID, -1);
+        }
         android.util.Log.i(TAG, "贪睡: id=" + alarmId);
         if (alarmId > 0) {
             JSONObject a = AlarmStore.get(this, alarmId);
@@ -247,10 +276,12 @@ public class RingService extends Service {
                 c.get(Calendar.HOUR_OF_DAY), c.get(Calendar.MINUTE));
 
         NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+        ensureChannel(nm);
         Intent ci = new Intent(this, AlarmReceiver.class);
         ci.setAction(AlarmReceiver.ACTION_CANCEL_SNOOZE);
+        ci.setData(Uri.parse("earalarm://cancel_snooze/" + alarmId));
         ci.putExtra(EXTRA_ID, alarmId);
-        PendingIntent cpi = PendingIntent.getBroadcast(this, (int) alarmId + 2000000, ci,
+        PendingIntent cpi = PendingIntent.getBroadcast(this, (int) (alarmId & 0x7fffffff) ^ 0x20000000, ci,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         Intent mi = new Intent(this, MainActivity.class);
         mi.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -273,18 +304,49 @@ public class RingService extends Service {
         android.util.Log.i(TAG, "响铃结束/清理");
         handler.removeCallbacksAndMessages(null);
         stopPlayers();
-        try { vibrator.cancel(); } catch (Exception ignored) {}
+        try { if (vibrator != null) vibrator.cancel(); } catch (Exception ignored) {}
         try {
-            if (focusRequest != null) audioManager.abandonAudioFocusRequest(focusRequest);
+            if (audioManager != null && prevMediaVol >= 0) {
+                audioManager.setStreamVolume(AudioManager.STREAM_MUSIC, prevMediaVol, 0);
+                prevMediaVol = -1;
+            }
         } catch (Exception ignored) {}
         try {
-            if (headsetRx != null) unregisterReceiver(headsetRx);
+            if (focusRequest != null && audioManager != null) audioManager.abandonAudioFocusRequest(focusRequest);
+            focusRequest = null;
         } catch (Exception ignored) {}
-        try { wakeLock.release(); } catch (Exception ignored) {}
+        try {
+            if (headsetRx != null) {
+                unregisterReceiver(headsetRx);
+                headsetRx = null;
+            }
+        } catch (Exception ignored) {}
+        try {
+            if (wakeLock != null && wakeLock.isHeld()) wakeLock.release();
+            wakeLock = null;
+        } catch (Exception ignored) {}
         NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
-        nm.cancel(NID);
+        if (nm != null) nm.cancel(NID);
         stopForeground(true);
         stopSelf();
+    }
+
+    @Override
+    public void onDestroy() {
+        handler.removeCallbacksAndMessages(null);
+        stopPlayers();
+        try { if (vibrator != null) vibrator.cancel(); } catch (Exception ignored) {}
+        try {
+            if (headsetRx != null) {
+                unregisterReceiver(headsetRx);
+                headsetRx = null;
+            }
+        } catch (Exception ignored) {}
+        try {
+            if (wakeLock != null && wakeLock.isHeld()) wakeLock.release();
+            wakeLock = null;
+        } catch (Exception ignored) {}
+        super.onDestroy();
     }
 
     /** 蓝牙耳机（A2DP/通话式）连接状态；无权限按未连接处理（自动走扬声器，安全方向） */
@@ -321,12 +383,17 @@ public class RingService extends Service {
 
     // ---------- 通知（含全屏 intent） ----------
 
-    private Notification buildNotification() {
-        NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+    private void ensureChannel(NotificationManager nm) {
+        if (nm == null) return;
         NotificationChannel ch = new NotificationChannel(CH, getString(R.string.notif_chan),
                 NotificationManager.IMPORTANCE_HIGH);
         ch.setDescription("响铃时显示全屏界面");
         nm.createNotificationChannel(ch);
+    }
+
+    private Notification buildNotification() {
+        NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+        ensureChannel(nm);
 
         Intent fi = new Intent(this, RingActivity.class);
         fi.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);

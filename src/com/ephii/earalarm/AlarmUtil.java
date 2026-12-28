@@ -38,9 +38,10 @@ public class AlarmUtil {
 
     static PendingIntent pi(Context ctx, long id, boolean snooze) {
         Intent i = new Intent(ctx, AlarmReceiver.class);
+        i.setData(android.net.Uri.parse("earalarm://" + (snooze ? "snooze/" : "alarm/") + id));
         i.putExtra("id", id);
         if (snooze) i.putExtra("snooze", true);
-        int code = (int) id + (snooze ? SNOOZE_OFFSET : 0);
+        int code = (int) (id & 0x7fffffff) ^ (snooze ? 0x10000000 : 0);
         return PendingIntent.getBroadcast(ctx, code, i,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }

@@ -2,15 +2,16 @@
 <resources>
     <style name="AppTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
         <item name="android:colorPrimary">#1e6f5c</item>
-        <item name="android:colorPrimaryDark">#0d3b2e</item>
+        <item name="android:colorPrimaryDark">#f5f3ec</item>
         <item name="android:colorAccent">#1e6f5c</item>
-        <item name="android:windowBackground">#f5f4ef</item>
-        <item name="android:statusBarColor">#0d3b2e</item>
+        <item name="android:windowBackground">#f5f3ec</item>
+        <item name="android:statusBarColor">#f5f3ec</item>
+        <item name="android:windowLightStatusBar">true</item>
     </style>
 
     <style name="RingTheme" parent="@android:style/Theme.Material.NoActionBar">
-        <item name="android:windowBackground">#101014</item>
-        <item name="android:statusBarColor">#101014</item>
-        <item name="android:navigationBarColor">#101014</item>
+        <item name="android:windowBackground">#0b0f17</item>
+        <item name="android:statusBarColor">#0b0f17</item>
+        <item name="android:navigationBarColor">#151d2b</item>
     </style>
 </resources>

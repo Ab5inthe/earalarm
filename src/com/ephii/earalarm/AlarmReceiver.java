@@ -31,8 +31,7 @@ public class AlarmReceiver extends BroadcastReceiver {
             if (mask != 0) {
                 AlarmUtil.schedule(ctx, a);
             } else {
-                a.remove("enabled"); try { a.put("enabled", false); } catch (Exception ignored) {}
-                AlarmStore.upsert(ctx, a);
+                try { a.put("enabled", false); } catch (Exception ignored) {}
             }
             try { a.put("snoozeCount", 0); } catch (Exception ignored) {}
             AlarmStore.upsert(ctx, a);

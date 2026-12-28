@@ -4,6 +4,7 @@ import android.Manifest;
 import android.app.Activity;
 import android.app.AlarmManager;
 import android.app.AlertDialog;
+import android.app.NotificationManager;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
@@ -42,7 +43,19 @@ public class MainActivity extends Activity {
         findViewById(R.id.btn_add).setOnClickListener(v ->
                 startActivity(new Intent(this, EditAlarmActivity.class).putExtra("id", -1L)));
         findViewById(R.id.btn_settings).setOnClickListener(v -> showSettings());
+        View testBtn = findViewById(R.id.btn_test);
+        if (testBtn != null) testBtn.setOnClickListener(v -> triggerTestRing());
         askRuntimePermissions();
+    }
+
+    private void triggerTestRing() {
+        Intent svc = new Intent(this, RingService.class);
+        svc.setAction(RingService.ACTION_START);
+        svc.putExtra(RingService.EXTRA_ID, -1L);
+        startForegroundService(svc);
+        Intent ui = new Intent(this, RingActivity.class);
+        ui.putExtra(RingService.EXTRA_ID, -1L);
+        startActivity(ui);
     }
 
     @Override
@@ -140,6 +153,11 @@ public class MainActivity extends Activity {
             if (!am.canScheduleExactAlarms())
                 return "精确闹钟权限被限制，闹钟可能不准时！点此去授权";
         }
+        if (Build.VERSION.SDK_INT >= 34) {
+            NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm != null && !nm.canUseFullScreenIntent())
+                return "全屏响铃权限未开启，锁屏时可能无法弹出关闭界面！点此去授权";
+        }
         return null;
     }
 
@@ -164,19 +182,36 @@ public class MainActivity extends Activity {
                 }
             } catch (Exception ignored) {}
         }
+        if (Build.VERSION.SDK_INT >= 34) {
+            try {
+                NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+                if (nm != null && !nm.canUseFullScreenIntent()) {
+                    startActivity(new Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT,
+                            Uri.parse("package:" + getPackageName())));
+                    return;
+                }
+            } catch (Exception ignored) {}
+        }
     }
 
     private void askRuntimePermissions() {
+        boolean first = !getSharedPreferences(SP, MODE_PRIVATE).getBoolean("perm_asked", false);
         getSharedPreferences(SP, MODE_PRIVATE).edit().putBoolean("perm_asked", true).apply();
+        java.util.ArrayList<String> perms = new java.util.ArrayList<>();
         if (Build.VERSION.SDK_INT >= 33 &&
                 checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1);
+            perms.add(Manifest.permission.POST_NOTIFICATIONS);
         }
         if (Build.VERSION.SDK_INT >= 31 &&
                 checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED) {
-            requestPermissions(new String[]{Manifest.permission.BLUETOOTH_CONNECT}, 2);
+            perms.add(Manifest.permission.BLUETOOTH_CONNECT);
         }
-        Toast.makeText(this, getString(R.string.vivo_hint), Toast.LENGTH_LONG).show();
+        if (!perms.isEmpty()) {
+            requestPermissions(perms.toArray(new String[0]), 1);
+        }
+        if (first) {
+            Toast.makeText(this, getString(R.string.vivo_hint), Toast.LENGTH_LONG).show();
+        }
     }
 
     // ---------- 设置对话框 ----------
@@ -184,6 +219,7 @@ public class MainActivity extends Activity {
     private void showSettings() {
         View v = LayoutInflater.from(this).inflate(R.layout.settings_dialog, null);
         final EditText fade = v.findViewById(R.id.fade_seconds);
+        final EditText volPct = v.findViewById(R.id.media_vol_pct);
         final EditText snoozeMax = v.findViewById(R.id.snooze_max);
         final EditText snoozeGap = v.findViewById(R.id.snooze_gap);
         final EditText strength = v.findViewById(R.id.challenge_strength);
@@ -196,6 +232,7 @@ public class MainActivity extends Activity {
         }
         ((android.widget.RadioButton) v.findViewById(routeId)).setChecked(true);
         fade.setText(String.valueOf(AppSettings.fadeSeconds(this)));
+        if (volPct != null) volPct.setText(String.valueOf(AppSettings.mediaVolPercent(this)));
         snoozeMax.setText(String.valueOf(AppSettings.snoozeMax(this)));
         snoozeGap.setText(String.valueOf(AppSettings.snoozeGapMin(this)));
         strength.setText(String.valueOf(AppSettings.strength(this)));
@@ -217,6 +254,7 @@ public class MainActivity extends Activity {
                             : "spk";
                     AppSettings.setRoute(this, route);
                     AppSettings.setFadeSeconds(this, parseInt(fade, 15, 1, 120));
+                    if (volPct != null) AppSettings.setMediaVolPercent(this, parseInt(volPct, 70, 20, 100));
                     AppSettings.setSnoozeMax(this, parseInt(snoozeMax, 3, 0, 99));
                     AppSettings.setSnoozeGapMin(this, parseInt(snoozeGap, 5, 1, 60));
                     String ch = ((android.widget.RadioButton) v.findViewById(R.id.ch_dots)).isChecked() ? "dots"

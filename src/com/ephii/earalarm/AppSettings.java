@@ -16,6 +16,10 @@ public class AppSettings {
     public static int fadeSeconds(Context c) { return sp(c).getInt("fade", 15); }
     public static void setFadeSeconds(Context c, int s) { sp(c).edit().putInt("fade", s).apply(); }
 
+    /** 耳机媒体通道唤醒音量上限（20~100%，默认 70%） */
+    public static int mediaVolPercent(Context c) { return sp(c).getInt("mediaVolPct", 70); }
+    public static void setMediaVolPercent(Context c, int p) { sp(c).edit().putInt("mediaVolPct", p).apply(); }
+
     /** 0 = 不限次数 */
     public static int snoozeMax(Context c) { return sp(c).getInt("snoozeMax", 3); }
     public static void setSnoozeMax(Context c, int n) { sp(c).edit().putInt("snoozeMax", n).apply(); }

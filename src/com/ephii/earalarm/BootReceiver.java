@@ -8,7 +8,11 @@ import android.content.Intent;
 public class BootReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context ctx, Intent intent) {
-        if (Intent.ACTION_BOOT_COMPLETED.equals(intent.getAction())) {
+        String act = intent != null ? intent.getAction() : null;
+        if (Intent.ACTION_BOOT_COMPLETED.equals(act)
+                || Intent.ACTION_MY_PACKAGE_REPLACED.equals(act)
+                || Intent.ACTION_TIME_CHANGED.equals(act)
+                || Intent.ACTION_TIMEZONE_CHANGED.equals(act)) {
             AlarmUtil.rescheduleAll(ctx);
         }
     }

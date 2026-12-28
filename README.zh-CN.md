@@ -41,12 +41,10 @@
 ## 截图
 
 <p align="center">
-  <img src="docs/screenshot_main.jpg" width="270" alt="闹钟列表：一次性闹钟、铃声、启停开关"/>
+  <img src="docs/screenshot_main.jpg" width="270" alt="闹钟列表：测试响铃、闹钟卡片、启停开关"/>
   &nbsp;&nbsp;
-  <img src="docs/screenshot_settings.jpg" width="270" alt="设置：选路三挡、渐强秒数、贪睡上限、关闭挑战"/>
+  <img src="docs/screenshot_settings.jpg" width="270" alt="设置：选路三挡、渐强秒数、耳机音量上限、贪睡上限、关闭挑战"/>
 </p>
-
-<sub>*截图为早期界面；最新版已升级为森系暖纸圆角卡片、胶囊星期选择器与深夜薄荷全屏响铃页。*</sub>
 
 ## 适用范围与已知限制
 

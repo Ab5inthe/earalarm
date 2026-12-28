@@ -54,12 +54,10 @@ oversleep when the earphones come off.
 ## Screenshots
 
 <p align="center">
-  <img src="docs/screenshot_main.jpg" width="270" alt="Alarm list — one-off alarm, ringtone, enable switch"/>
+  <img src="docs/screenshot_main.jpg" width="270" alt="Alarm list — one-tap test ring, alarm card, enable switch"/>
   &nbsp;&nbsp;
-  <img src="docs/screenshot_settings.jpg" width="270" alt="Settings — audio routing, fade-in, snooze limits, dismiss challenge"/>
+  <img src="docs/screenshot_settings.jpg" width="270" alt="Settings — audio routing, fade-in, headphone volume cap, snooze limits, dismiss challenge"/>
 </p>
-
-<sub>*Screenshots show the earlier layout; the latest build updates the UI to rounded warm-paper cards, pill day toggles, and a midnight-mint ringing screen.*</sub>
 
 ## Compatibility & known limitations
 
